@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@source inline("bg-grid-white/10 bg-grid-small-white/10 bg-dot-white/10");
+
+@utility bg-grid-* {
+  --grid-color: --value(--color-*, [color]);
+  --grid-opacity: --modifier([percentage], --default(100%));
+  --grid-opacity: calc(--modifier(integer) * 1%);
+  --grid-opacity: calc(--modifier([number]) * 100%);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--grid-color) var(--grid-opacity), transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--grid-color) var(--grid-opacity), transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+}
+
+@utility bg-grid-small-* {
+  --grid-color: --value(--color-*, [color]);
+  --grid-opacity: --modifier([percentage], --default(100%));
+  --grid-opacity: calc(--modifier(integer) * 1%);
+  --grid-opacity: calc(--modifier([number]) * 100%);
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--grid-color) var(--grid-opacity), transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--grid-color) var(--grid-opacity), transparent) 1px,
+      transparent 1px
+    );
+  background-size: 8px 8px;
+}
+
+@utility bg-dot-* {
+  --grid-color: --value(--color-*, [color]);
+  --grid-opacity: --modifier([percentage], --default(100%));
+  --grid-opacity: calc(--modifier(integer) * 1%);
+  --grid-opacity: calc(--modifier([number]) * 100%);
+  background-image:
+    radial-gradient(
+      color-mix(in srgb, var(--grid-color) var(--grid-opacity), transparent) 1px,
+      transparent 1px
+    );
+  background-position: 8px 8px;
+  background-size: 16px 16px;
+}
