@@ -1,25 +1,46 @@
 import { Doughnut } from "react-chartjs-2";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
+import { useQuery } from "@apollo/client/react";
 import Cards from "../components/Cards";
 import TransactionForm from "../components/TransactionForm";
 import BackgroundBeams from "../components/ui/BackgroundBeams";
 import Spotlight from "../components/ui/Spotlight";
 import { FiArrowDownRight, FiArrowUpRight, FiPlus } from "react-icons/fi";
+import { GET_CATEGORY_STATISTICS } from "../graphql/queries/transaction.query";
+import {
+  formatCurrency,
+  getCategoryChartColor,
+  getCategoryLabel,
+} from "../lib/transactionCategories";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 const HomePage = () => {
+  const {
+    data: statisticsData,
+    loading: statisticsLoading,
+    error: statisticsError,
+  } = useQuery(GET_CATEGORY_STATISTICS, {
+    fetchPolicy: "cache-and-network",
+  });
+  const categories = statisticsData?.categoryStatistics ?? [];
+  const totalEntries = categories.reduce(
+    (total, category) => total + category.count,
+    0,
+  );
+  const totalAmount = categories.reduce(
+    (total, category) => total + category.totalAmount,
+    0,
+  );
   const chartData = {
-    labels: ["Savings", "Expenses", "Investments"],
+    labels: categories.map((category) => getCategoryLabel(category.category)),
     datasets: [
       {
-        label: "Transactions",
-        data: [13, 8, 3],
-        backgroundColor: [
-          "rgba(52, 211, 153, 0.9)",
-          "rgba(251, 113, 133, 0.9)",
-          "rgba(96, 165, 250, 0.9)",
-        ],
+        label: "Amount",
+        data: categories.map((category) => category.totalAmount),
+        backgroundColor: categories.map((category) =>
+          getCategoryChartColor(category.category),
+        ),
         borderColor: "#0f172a",
         borderWidth: 5,
         borderRadius: 8,
@@ -38,18 +59,13 @@ const HomePage = () => {
         borderColor: "rgba(255,255,255,0.1)",
         borderWidth: 1,
         padding: 12,
+        callbacks: {
+          label: (context) =>
+            `${context.label}: ${formatCurrency(context.parsed)}`,
+        },
       },
     },
   };
-  const totalEntries = chartData.datasets[0].data.reduce(
-    (total, value) => total + value,
-    0,
-  );
-  const categories = [
-    { label: "Savings", color: "bg-emerald-400", value: 13 },
-    { label: "Expenses", color: "bg-rose-400", value: 8 },
-    { label: "Investments", color: "bg-blue-400", value: 3 },
-  ];
 
   return (
     <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-7 px-5 pb-16 pt-8 sm:px-8">
@@ -81,13 +97,7 @@ const HomePage = () => {
         </div>
         <div className="relative z-10 mt-9 flex flex-wrap gap-2 text-xs text-slate-300 sm:absolute sm:bottom-8 sm:right-9 sm:mt-0">
           <span className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1.5">
-            Savings
-          </span>
-          <span className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1.5">
-            Expenses
-          </span>
-          <span className="rounded-full border border-white/10 bg-slate-950/50 px-3 py-1.5">
-            Investments
+            {categories.length} active categories
           </span>
         </div>
       </section>
@@ -104,44 +114,70 @@ const HomePage = () => {
               </h2>
             </div>
             <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-400">
-              Example data
+              All transactions
             </span>
           </div>
 
           <div className="mt-7 grid items-center gap-7 sm:grid-cols-[minmax(0,1fr)_0.8fr]">
-            <div className="relative mx-auto h-56 w-56 sm:h-60 sm:w-60">
-              <Doughnut data={chartData} options={chartOptions} />
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-3xl font-semibold tracking-tight text-white">
-                  {totalEntries}
-                </span>
-                <span className="mt-1 text-xs text-slate-400">entries</span>
-              </div>
-            </div>
-            <div className="space-y-4">
-              {categories.map((category) => (
-                <div
-                  key={category.label}
-                  className="flex items-center justify-between gap-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full ${category.color}`}
-                    />
-                    <span className="text-sm text-slate-300">
-                      {category.label}
+            {statisticsLoading && categories.length === 0 ? (
+              <p className="text-sm text-slate-400" role="status">
+                Loading category summary...
+              </p>
+            ) : statisticsError ? (
+              <p className="text-sm text-rose-200" role="alert">
+                Could not load category summary. {statisticsError.message}
+              </p>
+            ) : categories.length === 0 ? (
+              <p className="text-sm text-slate-400">
+                Category totals will appear after you add transactions.
+              </p>
+            ) : (
+              <>
+                <div className="relative mx-auto h-56 w-56 sm:h-60 sm:w-60">
+                  <Doughnut data={chartData} options={chartOptions} />
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-2xl font-semibold tracking-tight text-white">
+                      {formatCurrency(totalAmount)}
+                    </span>
+                    <span className="mt-1 text-xs text-slate-400">
+                      {totalEntries}{" "}
+                      {totalEntries === 1 ? "transaction" : "transactions"}
                     </span>
                   </div>
-                  <span className="text-sm font-medium text-white">
-                    {Math.round((category.value / totalEntries) * 100)}%
-                  </span>
                 </div>
-              ))}
-              <div className="mt-5 border-t border-white/[0.08] pt-4 text-xs leading-5 text-slate-500">
-                A simple breakdown of the sample activity shown in this
-                dashboard.
-              </div>
-            </div>
+                <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
+                  {categories.map((category) => (
+                    <div
+                      key={category.category}
+                      className="flex items-center justify-between gap-4"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor: getCategoryChartColor(
+                              category.category,
+                            ),
+                          }}
+                        />
+                        <span className="truncate text-sm text-slate-300">
+                          {getCategoryLabel(category.category)}
+                        </span>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-sm font-medium text-white">
+                          {formatCurrency(category.totalAmount)}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {category.count}{" "}
+                          {category.count === 1 ? "entry" : "entries"}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </article>
 

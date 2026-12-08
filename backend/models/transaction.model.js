@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { TRANSACTION_CATEGORY_VALUES } from "../constants/transactionCategories.js";
 
 const transactionSchema = new mongoose.Schema({
     userId: {
@@ -9,6 +10,9 @@ const transactionSchema = new mongoose.Schema({
 	description: {
 		type: String,
 		required: true,
+		trim: true,
+		minlength: 1,
+		maxlength: 200,
 	},
 	paymentType: {
 		type: String,
@@ -17,22 +21,27 @@ const transactionSchema = new mongoose.Schema({
 	},
 	category: {
 		type: String,
-		enum: ["saving", "expense", "investment"],
+		enum: TRANSACTION_CATEGORY_VALUES,
 		required: true,
 	},
 	amount: {
 		type: Number,
 		required: true,
+		min: 0,
 	},
 	location: {
 		type: String,
 		default: "Unknown",
+		trim: true,
+		maxlength: 120,
 	},
 	date: {
 		type: Date,
 		required: true,
 	},
-}, {timestamps: true})
+}, { timestamps: true });
+
+transactionSchema.index({ userId: 1, date: -1 });
 
 const Transaction = mongoose.model("Transaction", transactionSchema)
 

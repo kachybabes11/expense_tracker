@@ -1,15 +1,12 @@
 import { Link } from "react-router-dom";
-import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FiChevronDown, FiLogOut } from "react-icons/fi";
 import { LOGOUT } from "../graphql/mutations/user.mutation";
-import { useApolloClient, useMutation } from "@apollo/client/react";
+import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
 
 const Header = ({ user }) => {
   const [logout, { loading }] = useMutation(LOGOUT);
-  const client = useApolloClient();
-  const navigate = useNavigate();
   const [profilePictureFailed, setProfilePictureFailed] = useState(false);
   const displayName = user.name || user.username;
   const initial = displayName.charAt(0).toUpperCase();
@@ -17,13 +14,13 @@ const Header = ({ user }) => {
   const handleLogout = async () => {
     try {
       await logout();
-      await client.resetStore();
-      toast.success("Logged out successfully");
-      navigate("/login", { replace: true });
     } catch (error) {
       console.error("Logout failed:", error);
       toast.error("Logout failed. Please try again.");
+      return;
     }
+
+    window.location.replace("/login");
   };
 
   return (

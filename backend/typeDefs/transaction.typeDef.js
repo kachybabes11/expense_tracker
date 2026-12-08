@@ -8,7 +8,9 @@ const transactionTypeDef = `#graphql
     amount: Float!
     location: String
     date: String!
-    user: User!
+    createdAt: String!
+    updatedAt: String!
+    user: User
   }
 
   type Query {
@@ -26,6 +28,7 @@ const transactionTypeDef = `#graphql
   type CategoryStatistics {
     category: String!
     totalAmount: Float!
+    count: Int!
   }
 
   input CreateTransactionInput {
