@@ -1,4 +1,5 @@
 import User from "../models/user.model.js";
+import Transaction from "../models/transaction.model.js";
 import bcrypt from "bcryptjs";
 
 const userResolver = {
@@ -98,6 +99,19 @@ const userResolver = {
             } catch (error) {
                 console.error("Error fetching user:", error);
                 throw new Error("Error fetching user");
+            }
+        }
+    },
+    User: {
+        transactions: async (parent) => {
+            try {
+                return await Transaction.find({ userId: parent._id }).sort({
+                    date: -1,
+                    _id: -1,
+                });
+            } catch (error) {
+                console.error("Error fetching transactions for user:", error);
+                throw new Error("Error fetching transactions for user");
             }
         }
     }
