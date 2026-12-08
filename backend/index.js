@@ -19,6 +19,9 @@ import mergedTypeDefs from "./typeDefs/index.js";
 
 import { connectDB } from "./db/connectDB.js";
 import { passportConfig } from "./passport/passport.config.js";
+import job from "./cron.js";
+
+job.start();
 
 const PORT = process.env.PORT || 4000;
 
@@ -29,6 +32,7 @@ const frontendDistPath = path.resolve(__dirname, "..", "frontend", "dist");
 const frontendIndexPath = path.join(frontendDistPath, "index.html");
 
 const MongoStore = connectMongo(session);
+
 
 const startServer = async () => {
   try {
