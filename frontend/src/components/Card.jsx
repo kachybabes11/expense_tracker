@@ -1,59 +1,76 @@
-import { FaLocationDot } from "react-icons/fa6";
+import { FaLocationDot, FaSackDollar } from "react-icons/fa6";
 import { BsCardText } from "react-icons/bs";
 import { MdOutlinePayments } from "react-icons/md";
-import { FaSackDollar } from "react-icons/fa6";
 import { FaTrash } from "react-icons/fa";
 import { HiPencilAlt } from "react-icons/hi";
 import { Link } from "react-router-dom";
 
-const categoryColorMap = {
-  saving: "from-green-700 to-green-400",
-  expense: "from-pink-800 to-pink-600",
-  investment: "from-blue-700 to-blue-400",
-  // Add more categories and corresponding color classes as needed
+const categoryStyles = {
+  saving: "border-emerald-300/20 bg-emerald-300/[0.08] text-emerald-200",
+  expense: "border-rose-300/20 bg-rose-300/[0.08] text-rose-200",
+  investment: "border-blue-300/20 bg-blue-300/[0.08] text-blue-200",
 };
 
-const Card = ({ cardType }) => {
-  const cardClass = categoryColorMap[cardType];
+const Card = ({ transaction }) => {
+  const { id, category, description, paymentType, amount, location, date } =
+    transaction;
+  const cardType = category;
+  const categoryLabel = cardType[0].toUpperCase() + cardType.slice(1);
+  const categoryStyle = categoryStyles[cardType] ?? categoryStyles.expense;
 
   return (
-    <div className={`rounded-md p-4 bg-gradient-to-br ${cardClass}`}>
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-row items-center justify-between">
-          <h2 className="text-lg font-bold text-white">Saving</h2>
-          <div className="flex items-center gap-2">
-            <FaTrash className={"cursor-pointer"} />
-            <Link to={`/transaction/123`}>
-              <HiPencilAlt className="cursor-pointer" size={20} />
+    <article className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-5 transition hover:-translate-y-0.5 hover:border-white/15">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <span
+            className={`rounded-full border px-3 py-1 text-xs font-semibold ${categoryStyle}`}
+          >
+            {categoryLabel}
+          </span>
+          <div className="flex items-center gap-1 text-slate-500">
+            <button
+              type="button"
+              aria-label={`Delete example ${categoryLabel.toLowerCase()} transaction`}
+              className="rounded-lg p-2 transition hover:bg-white/[0.06] hover:text-rose-300"
+            >
+              <FaTrash aria-hidden="true" size={13} />
+            </button>
+            <Link
+              to={`/transaction/${id}`}
+              aria-label={`Edit example ${categoryLabel.toLowerCase()} transaction`}
+              className="rounded-lg p-2 transition hover:bg-white/[0.06] hover:text-white"
+            >
+              <HiPencilAlt aria-hidden="true" size={17} />
             </Link>
           </div>
         </div>
-        <p className="text-white flex items-center gap-1">
-          <BsCardText />
-          Description: Salary
-        </p>
-        <p className="text-white flex items-center gap-1">
-          <MdOutlinePayments />
-          Payment Type: Cash
-        </p>
-        <p className="text-white flex items-center gap-1">
-          <FaSackDollar />
-          Amount: $150
-        </p>
-        <p className="text-white flex items-center gap-1">
-          <FaLocationDot />
-          Location: New York
-        </p>
-        <div className="flex justify-between items-center">
-          <p className="text-xs text-black font-bold">21 Sep, 2001</p>
-          <img
-            src={"https://tecdn.b-cdn.net/img/new/avatars/2.webp"}
-            className="h-8 w-8 border rounded-full"
-            alt=""
-          />
+
+        <div>
+          <h3 className="flex items-center gap-2 text-base font-semibold text-white">
+            <BsCardText className="text-slate-500" aria-hidden="true" />
+            {description}
+          </h3>
+          <div className="mt-3 space-y-2 text-sm text-slate-400">
+            <p className="flex items-center gap-2">
+              <MdOutlinePayments aria-hidden="true" />
+              {paymentType}
+            </p>
+            <p className="flex items-center gap-2">
+              <FaLocationDot aria-hidden="true" />
+              {location}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-end justify-between border-t border-white/[0.08] pt-4">
+          <p className="text-xs text-slate-500">{date}</p>
+          <p className="flex items-center gap-2 text-lg font-semibold text-white">
+            <FaSackDollar className="text-slate-500" size={15} aria-hidden="true" />
+            {amount}
+          </p>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 export default Card;

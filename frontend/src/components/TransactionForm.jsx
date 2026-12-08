@@ -1,3 +1,8 @@
+const labelClass =
+  "mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-slate-400";
+const fieldClass =
+  "block w-full rounded-xl border border-white/10 bg-slate-950/60 px-3.5 py-3 text-sm text-slate-100 placeholder:text-slate-500 transition focus:border-emerald-300/50 focus:outline-none focus:ring-2 focus:ring-emerald-300/10";
+
 const TransactionForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -17,150 +22,105 @@ const TransactionForm = () => {
 
   return (
     <form
-      className="w-full max-w-lg flex flex-col gap-5 px-3"
+      className="flex w-full flex-col gap-4"
       onSubmit={handleSubmit}
     >
-      {/* TRANSACTION */}
-      <div className="flex flex-wrap">
-        <div className="w-full">
-          <label
-            className="block uppercase tracking-wide text-white text-xs font-bold mb-2"
-            htmlFor="description"
-          >
-            Transaction
-          </label>
-          <input
-            className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-            id="description"
-            name="description"
-            type="text"
-            required
-            placeholder="Rent, Groceries, Salary, etc."
-          />
-        </div>
+      <div>
+        <label className={labelClass} htmlFor="description">
+          Description
+        </label>
+        <input
+          className={fieldClass}
+          id="description"
+          name="description"
+          type="text"
+          required
+          placeholder="Rent, groceries, salary..."
+        />
       </div>
-      {/* PAYMENT TYPE */}
-      <div className="flex flex-wrap gap-3">
-        <div className="w-full flex-1 mb-6 md:mb-0">
-          <label
-            className="block uppercase tracking-wide text-white text-xs font-bold mb-2"
-            htmlFor="paymentType"
-          >
-            Payment Type
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className={labelClass} htmlFor="paymentType">
+            Payment method
           </label>
-          <div className="relative">
-            <select
-              className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-              id="paymentType"
-              name="paymentType"
-            >
-              <option value={"card"}>Card</option>
-              <option value={"cash"}>Cash</option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg
-                className="fill-current h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-              >
-                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-              </svg>
-            </div>
-          </div>
+          <select
+            className={fieldClass}
+            id="paymentType"
+            name="paymentType"
+            defaultValue="card"
+          >
+            <option value="card">Card</option>
+            <option value="cash">Cash</option>
+          </select>
         </div>
 
-        {/* CATEGORY */}
-        <div className="w-full flex-1 mb-6 md:mb-0">
-          <label
-            className="block uppercase tracking-wide text-white text-xs font-bold mb-2"
-            htmlFor="category"
-          >
+        <div>
+          <label className={labelClass} htmlFor="category">
             Category
           </label>
-          <div className="relative">
-            <select
-              className="block appearance-none w-full bg-gray-200 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
-              id="category"
-              name="category"
-            >
-              <option value={"saving"}>Saving</option>
-              <option value={"expense"}>Expense</option>
-              <option value={"investment"}>Investment</option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-              <svg
-                className="fill-current h-4 w-4"
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 20 20"
-              >
-                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        {/* AMOUNT */}
-        <div className="w-full flex-1 mb-6 md:mb-0">
-          <label
-            className="block uppercase text-white text-xs font-bold mb-2"
-            htmlFor="amount"
+          <select
+            className={fieldClass}
+            id="category"
+            name="category"
+            defaultValue="expense"
           >
-            Amount($)
+            <option value="saving">Saving</option>
+            <option value="expense">Expense</option>
+            <option value="investment">Investment</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className={labelClass} htmlFor="amount">
+            Amount ($)
           </label>
           <input
-            className="appearance-none block w-full bg-gray-200 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500"
+            className={fieldClass}
             id="amount"
             name="amount"
             type="number"
-            placeholder="150"
-          />
-        </div>
-      </div>
-
-      {/* LOCATION */}
-      <div className="flex flex-wrap gap-3">
-        <div className="w-full flex-1 mb-6 md:mb-0">
-          <label
-            className="block uppercase tracking-wide text-white text-xs font-bold mb-2"
-            htmlFor="location"
-          >
-            Location
-          </label>
-          <input
-            className="appearance-none block w-full bg-gray-200 text-gray-700 border  rounded py-3 px-4 mb-3 leading-tight focus:outline-none focus:bg-white"
-            id="location"
-            name="location"
-            type="text"
-            placeholder="New York"
+            min="0"
+            step="0.01"
+            required
+            placeholder="0.00"
           />
         </div>
 
-        {/* DATE */}
-        <div className="w-full flex-1">
-          <label
-            className="block uppercase tracking-wide text-white text-xs font-bold mb-2"
-            htmlFor="date"
-          >
+        <div>
+          <label className={labelClass} htmlFor="date">
             Date
           </label>
           <input
             type="date"
             name="date"
             id="date"
-            className="appearance-none block w-full bg-gray-200 text-gray-700 border  rounded py-[11px] px-4 mb-3 leading-tight focus:outline-none
-						 focus:bg-white"
-            placeholder="Select date"
+            className={fieldClass}
+            required
           />
         </div>
       </div>
-      {/* SUBMIT BUTTON */}
+
+      <div>
+        <label className={labelClass} htmlFor="location">
+          Location <span className="normal-case tracking-normal">(optional)</span>
+        </label>
+        <input
+          className={fieldClass}
+          id="location"
+          name="location"
+          type="text"
+          placeholder="Where was it?"
+        />
+      </div>
+
       <button
-        className="text-white font-bold w-full rounded px-4 py-2 bg-gradient-to-br
-          from-pink-500 to-pink-500 hover:from-pink-600 hover:to-pink-600
-						disabled:opacity-70 disabled:cursor-not-allowed"
+        className="mt-1 inline-flex w-full items-center justify-center rounded-xl bg-emerald-300 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-200 focus:ring-offset-2 focus:ring-offset-slate-900 disabled:cursor-not-allowed disabled:opacity-70"
         type="submit"
       >
-        Add Transaction
+        Save transaction
       </button>
     </form>
   );

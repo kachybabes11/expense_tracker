@@ -1,9 +1,9 @@
-import User from "../models/User.js";
+import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 
 const userResolver = {
     Mutation : {
-        signup: async (parent, { input }, context) => {
+        signUp: async (parent, { input }, context) => {
             try {
 
                 const {username, name, password, gender} = input;
@@ -19,15 +19,14 @@ const userResolver = {
                 const salt = await bcrypt.genSalt(12);
                 const hashedPassword = await bcrypt.hash(password, salt);
 
-                const boyProfilePic = `https://avatar.iran.liara.run/boy/${username}`;
-                const girlProfilePic = `https://avatar.iran.liara.run/girl/${username}`;
+                const avatarUrl = `https://api.dicebear.com/11.x/lorelei/svg?seed=${encodeURIComponent(username)}`;
                 
                 const user = new User({
                     username,
                     name,
                     password: hashedPassword,
                     gender,
-                    profilePic: gender === "male" ? boyProfilePic : girlProfilePic
+                    profilePicture: avatarUrl
                 });
 
                 await user.save();
@@ -45,11 +44,6 @@ const userResolver = {
                 const {user} = await context.authenticate("graphql-local", { username, password });
                 
                 if (!user) {
-                    throw new Error("User not found");
-                }
-
-                const isMatch = await bcrypt.compare(password, user.password);
-                if (!isMatch) {
                     throw new Error("Invalid credentials");
                 }
 
@@ -62,12 +56,16 @@ const userResolver = {
         logout: async (parent, args, context) => {
             try {
                 await context.logout();
-                req.session.destroy((err)=> {
-                    if(err) {
-                        throw new Error("Error destroying session");
-                    }
+                await new Promise((resolve, reject) => {
+                    context.req.session.destroy((error) => {
+                        if (error) {
+                            reject(error);
+                            return;
+                        }
+                        resolve();
+                    });
                 });
-                res.clearCookie("connect.sid", { path: "/login" });
+                context.res.clearCookie("connect.sid", { path: "/" });
                 return { message: "Logged out successfully" };
             } catch (error) {
                 throw new Error(error.message || "Error logging out");
@@ -77,11 +75,7 @@ const userResolver = {
     Query: {
         authUser: async (parent,args,context) => {
             try{
-                const user = await context.getUser();
-                if(!user){
-                    throw new Error("Not authenticated");
-                }
-                return user;
+                return context.getUser() || null;
             }catch(error){
                 console.error("Error fetching authenticated user:", error);
                 throw new Error("Error fetching authenticated user");
@@ -89,6 +83,13 @@ const userResolver = {
         },
         user: async (parent, { userId }, context) => {
             try {
+                const authenticatedUser = context.getUser();
+                if (!authenticatedUser) {
+                    throw new Error("Not authenticated");
+                }
+                if (String(authenticatedUser._id) !== userId) {
+                    throw new Error("Not authorized");
+                }
                 const user = await User.findById(userId);
                 if (!user) {
                     throw new Error("User not found");

@@ -1,23 +1,31 @@
-import Transaction from "../models/Transaction.js";
+import Transaction from "../models/transaction.model.js";
+
+const requireAuthenticatedUser = (context) => {
+    const user = context.getUser();
+    if (!user) {
+        throw new Error("Not authenticated");
+    }
+    return user;
+};
 
 const transactionResolver = {
     Query : {
         transactions: async (parent, args, context) => {
+            const user = requireAuthenticatedUser(context);
             try {
-                if(!context.getUser) {
-                    throw new Error("Not authenticated");
-                }
-                const userId = await context.getUser()._id;
-                const transactions = await Transaction.find({ userId });
-                return transactions;
+                return await Transaction.find({ userId: user._id });
             } catch (error) {
                 console.error("Error fetching transactions:", error);
                 throw new Error("Error fetching transactions");
             }
         },
         transaction: async (parent, { transactionId }, context) => {
+            const user = requireAuthenticatedUser(context);
             try {
-                const transaction = await Transaction.findById(transactionId);
+                const transaction = await Transaction.findOne({
+                    _id: transactionId,
+                    userId: user._id,
+                });
                 if (!transaction) {
                     throw new Error("Transaction not found");
                 }
@@ -30,8 +38,8 @@ const transactionResolver = {
     },
     Mutation : {
         createTransaction: async (parent, { input }, context) => {
+            const user = requireAuthenticatedUser(context);
             try {
-                const user = await context.getUser();
                 const transaction = new Transaction({
                     ...input,
                     userId: user._id
@@ -44,8 +52,14 @@ const transactionResolver = {
             }
         },
         updateTransaction: async (parent, { input }, context) => {
+            const user = requireAuthenticatedUser(context);
             try {
-                const updatedTransaction = await Transaction.findByIdAndUpdate(input.transactionId, input, { new: true });
+                const { transactionId, ...updates } = input;
+                const updatedTransaction = await Transaction.findOneAndUpdate(
+                    { _id: transactionId, userId: user._id },
+                    { $set: updates },
+                    { new: true, runValidators: true }
+                );
                 if (!updatedTransaction) {
                     throw new Error("Transaction not found");
                 }
@@ -56,8 +70,12 @@ const transactionResolver = {
             }
         },
         deleteTransaction: async (parent, { transactionId }, context) => {
+            const user = requireAuthenticatedUser(context);
             try {
-                const deletedTransaction = await Transaction.findByIdAndDelete(transactionId);
+                const deletedTransaction = await Transaction.findOneAndDelete({
+                    _id: transactionId,
+                    userId: user._id,
+                });
                 if (!deletedTransaction) {
                     throw new Error("Transaction not found");
                 }

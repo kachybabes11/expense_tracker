@@ -1,12 +1,41 @@
+import { useMutation } from "@apollo/client/react";
+import {LOGIN} from "../graphql/mutations/user.mutation";
+import { toast } from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import InputField from "../components/ui/InputField";
+import { useNavigate } from "react-router-dom";
+import { GET_AUTHENTICATED_USER } from "../graphql/queries/user.query";
 
 const LoginPage = () => {
+  const navigate = useNavigate();
   const [loginData, setLoginData] = useState({
     username: "",
     password: "",
   });
+
+  const [login, { loading }] = useMutation(LOGIN);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!loginData.username || !loginData.password) {
+      toast.error("Please fill in all fields.");
+      return;
+    }
+    try {
+      await login({
+        variables: {
+          input: loginData,
+        },
+        refetchQueries: [{ query: GET_AUTHENTICATED_USER }],
+        awaitRefetchQueries: true,
+      });
+      navigate("/", { replace: true });
+    } catch (error) {
+      console.error(error);
+      toast.error("Login failed. Please check your credentials and try again.");
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -14,11 +43,6 @@ const LoginPage = () => {
       ...prevData,
       [name]: value,
     }));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    console.log(loginData);
   };
 
   return (
@@ -54,9 +78,10 @@ const LoginPage = () => {
                   type="submit"
                   className="w-full bg-black text-white p-2 rounded-md hover:bg-gray-800 focus:outline-none focus:bg-black  focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 transition-colors duration-300
 										disabled:opacity-50 disabled:cursor-not-allowed
-									"
+								"
+                  disabled={loading}
                 >
-                  Login
+                  {loading ? "Logging in..." : "Login"}
                 </button>
               </div>
             </form>
