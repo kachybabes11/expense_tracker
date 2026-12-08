@@ -10,7 +10,7 @@ import App from './App.jsx'
 
 const client = new ApolloClient({
   link: new HttpLink({
-    uri: import.meta.env.VITE_GRAPHQL_URL || "http://localhost:4000/graphql",
+    uri: import.meta.env.VITE_GRAPHQL_URL || "/graphql",
     credentials: "include",
   }),
   cache: new InMemoryCache(),

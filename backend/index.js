@@ -1,11 +1,9 @@
-
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import http from "http";
 import cors from "cors";
 import "dotenv/config";
-import dns from "node:dns";
-
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 import passport from "passport";
 import session from "express-session";
@@ -26,6 +24,9 @@ const PORT = process.env.PORT || 4000;
 
 const httpServer = http.createServer();
 const app = express();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendDistPath = path.resolve(__dirname, "..", "frontend", "dist");
+const frontendIndexPath = path.join(frontendDistPath, "index.html");
 
 const MongoStore = connectMongo(session);
 
@@ -34,7 +35,6 @@ const startServer = async () => {
     const requiredEnvironmentVariables = [
       "MONGO_URI",
       "SESSION_SECRET",
-      "FRONTEND_URL",
     ];
     const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
       (key) => !process.env[key],
@@ -63,6 +63,9 @@ const startServer = async () => {
 
     // Configure Express session
     const isProduction = process.env.NODE_ENV === "production";
+    if (isProduction) {
+      app.set("trust proxy", 1);
+    }
     app.use(
       session({
         secret: process.env.SESSION_SECRET,
@@ -72,7 +75,8 @@ const startServer = async () => {
           maxAge: 7 * 24 * 60 * 60 * 1000,
           httpOnly: true,
           secure: isProduction,
-          sameSite: isProduction ? "none" : "lax",
+          sameSite:
+            isProduction && process.env.FRONTEND_URL ? "none" : "lax",
         },
         store,
       }),
@@ -93,18 +97,37 @@ const startServer = async () => {
     await server.start();
 
     // GraphQL endpoint
+    if (process.env.FRONTEND_URL) {
+      app.use(
+        "/graphql",
+        cors({
+          origin: process.env.FRONTEND_URL,
+          credentials: true,
+        }),
+      );
+    }
     app.use(
       "/graphql",
-      cors({
-        origin: process.env.FRONTEND_URL,
-        credentials: true,
-      }),
       express.json(),
       expressMiddleware(server, {
         context: async ({ req, res }) =>
           buildContext({ req, res }),
       }),
     );
+
+    // Serve the built frontend from the same origin as the GraphQL API.
+    app.use(express.static(frontendDistPath));
+    app.use((req, res, next) => {
+      if (req.method !== "GET" || !req.accepts("html")) {
+        next();
+        return;
+      }
+      res.sendFile(frontendIndexPath, (error) => {
+        if (error) {
+          next(error);
+        }
+      });
+    });
 
     // Attach Express to HTTP server
     httpServer.on("request", app);
@@ -114,7 +137,7 @@ const startServer = async () => {
       httpServer.listen(PORT, resolve);
     });
 
-    console.log(`🚀 Server ready at http://localhost:${PORT}/graphql`);
+    console.log(`🚀 Server ready at http://localhost:${PORT}`);
   } catch (error) {
     console.error("Server startup failed:", error);
     process.exit(1);
